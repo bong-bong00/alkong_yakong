@@ -10,7 +10,6 @@
 analyzer:
   exclude:
     - build/**
-    - polarbetty/**
     - android/**
     - ios/**
     - web/**
