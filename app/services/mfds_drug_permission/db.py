@@ -155,14 +155,22 @@ _DOC_HEADING_TITLES = {
 }
 
 
+# 제목에는 "&lt;sup&gt;"처럼 이스케이프된 태그가 있다. 엔티티를 푼 뒤에는 이 이름들만 태그로 본다.
+_HTML_TAG = re.compile(
+    r"</?(?:p|br|div|span|table|thead|tbody|tr|td|th|ul|ol|li|sub|sup|b|strong|i|em|u|font)\b[^>]*>",
+    flags=re.IGNORECASE,
+)
+
+
 def xml_doc_to_text(value: Any) -> str:
     text = str(value or "")
     if not text or text == "None":
         return ""
 
     def _piece(raw: str) -> str:
-        cleaned = html.unescape(str(raw or ""))
-        cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+        # 태그를 먼저 지운다. 엔티티를 먼저 풀면 본문의 "&lt; 45"가 태그의 시작으로 읽혀 지워진다.
+        cleaned = html.unescape(re.sub(r"<[^>]+>", " ", str(raw or "")))
+        cleaned = _HTML_TAG.sub(" ", cleaned)
         cleaned = cleaned.replace("\xa0", " ")
         return " ".join(cleaned.split()).strip()
 

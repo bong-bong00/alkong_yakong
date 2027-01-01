@@ -106,6 +106,19 @@ def test_xml_strips_html_tags():
     assert "&lt;" not in text
 
 
+def test_xml_keeps_comparison_signs():
+    # 자누메트정 용법용량(품목기준코드 200713008)의 한 문장
+    raw = (
+        "<DOC><SECTION><ARTICLE title=\"\"><PARAGRAPH><![CDATA["
+        "만약 CrCl &lt; 45 mL/min 또는 eGFR &lt; 45 mL/min/1.73m<sup>2</sup> 으로 "
+        "신기능이 감소되는 경우 이 약을 즉시 중단하여야 한다."
+        "]]></PARAGRAPH></ARTICLE></SECTION></DOC>"
+    )
+    text = xml_doc_to_text(raw)
+    assert "만약 CrCl < 45 mL/min 또는 eGFR < 45 mL/min/1.73m" in text
+    assert "<sup>" not in text
+
+
 @pytest.mark.skipif(
     os.getenv("RUN_MFDS_DATASET_TESTS") != "1",
     reason="Full official MFDS dataset not enabled",
